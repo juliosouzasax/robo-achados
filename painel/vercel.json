@@ -1,0 +1,9 @@
+{
+  "rewrites": [
+    { "source": "/achados", "destination": "/api/achados" },
+    { "source": "/achados/:tema", "destination": "/api/achados?tema=:tema" },
+    { "source": "/robots.txt", "destination": "/api/achados?arq=robots" },
+    { "source": "/sitemap.xml", "destination": "/api/achados?arq=sitemap" },
+    { "source": "/llms.txt", "destination": "/api/achados?arq=llms" }
+  ]
+}
