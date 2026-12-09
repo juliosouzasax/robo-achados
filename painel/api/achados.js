@@ -38,7 +38,7 @@ function classificar(produtos) {
 
 function faq(nome) {
   return [
-    [`Como é feito o ranking de ${nome.toLowerCase()}?`, `Os produtos são ordenados pela quantidade de vendas informada pela Shopee, do maior para o menor. Só entram itens com muitas vendas registradas. O robô do ${MARCA} refaz a seleção todo dia.`],
+    [`Como é feito o ranking de ${nome.toLowerCase()}?`, `Não é o ranking oficial da Shopee. O robô do ${MARCA} pesquisa produtos na Shopee todo dia, mantém só os que têm muitas vendas registradas e ordena do mais vendido para o menos vendido.`],
     ["Os preços e as vendas estão atualizados?", "Os valores são os da última conferência do robô e podem mudar. O preço que vale é sempre o mostrado na página do produto na Shopee, no momento da compra."],
     ["Vocês ganham alguma coisa com os links?", `Sim. O ${MARCA} participa do Programa de Afiliados da Shopee e recebe uma comissão se você comprar pelo link. O preço para você é o mesmo.`],
     ["Onde acompanho novas ofertas?", `No Instagram @ogarimpodagabi (${INSTAGRAM}) e no grupo de ofertas, que tem uma promoção por hora.`],
@@ -112,11 +112,11 @@ export default async function handler(req, res) {
       const top = j.produtos.slice(0, 20);
       const hoje = dataBR(j.atualizado);
       return res.status(200).setHeader("Content-Type", "text/html; charset=utf-8").send(pagina({
-        base, caminho: "/achados", atualizado: j.atualizado, lista: top, temasVisiveis: visiveis, nomeTema: "mais vendidos da Shopee",
-        titulo: `Mais vendidos da Shopee hoje: ranking com preço | ${MARCA}`,
-        descricao: `Os 20 produtos mais vendidos da Shopee em ${hoje}, com preço, número de vendas e link. Curadoria do ${MARCA}.`,
-        h1: "Produtos mais vendidos da Shopee, atualizados todo dia",
-        resposta: `Os produtos mais vendidos da Shopee que o ${MARCA} conferiu em ${hoje} são listados abaixo, do mais vendido para o menos vendido, com preço e quantidade de vendas.`,
+        base, caminho: "/achados", atualizado: j.atualizado, lista: top, temasVisiveis: visiveis, nomeTema: "achados mais vendidos",
+        titulo: `Achados mais vendidos da Shopee hoje: preços e vendas | ${MARCA}`,
+        descricao: `Os 20 achados mais vendidos da Shopee que o ${MARCA} conferiu em ${hoje}, com preço, número de vendas e link.`,
+        h1: "Achados mais vendidos da Shopee, conferidos todo dia",
+        resposta: `Estes são os achados com mais vendas na Shopee entre os produtos que o ${MARCA} conferiu em ${hoje}, do mais vendido para o menos vendido, com preço e quantidade de vendas. Não é o ranking oficial da Shopee.`,
       }));
     }
     const t = visiveis.find((x) => x.slug === tema);
@@ -125,10 +125,10 @@ export default async function handler(req, res) {
     const hoje = dataBR(j.atualizado);
     return res.status(200).setHeader("Content-Type", "text/html; charset=utf-8").send(pagina({
       base, caminho: `/achados/${t.slug}`, atualizado: j.atualizado, lista, temasVisiveis: visiveis, nomeTema: t.nome,
-      titulo: `Mais vendidos da Shopee em ${t.nome}: preços e ranking | ${MARCA}`,
-      descricao: `Ranking dos ${lista.length} produtos mais vendidos da Shopee em ${t.nome.toLowerCase()}, com preço e vendas, conferido em ${hoje}.`,
-      h1: `Mais vendidos da Shopee em ${t.nome}`,
-      resposta: `Em ${hoje}, o produto mais vendido da Shopee em ${t.nome.toLowerCase()} entre os conferidos pelo ${MARCA} é "${nomeProd(lista[0])}", por ${reais(lista[0].preco)}, com ${mil(lista[0].vendidos)} vendas registradas. Veja o ranking completo abaixo.`,
+      titulo: `Achados mais vendidos da Shopee em ${t.nome}: preços | ${MARCA}`,
+      descricao: `Os ${lista.length} achados com mais vendas da Shopee em ${t.nome.toLowerCase()} conferidos pelo ${MARCA} em ${hoje}, com preço e vendas.`,
+      h1: `Achados mais vendidos da Shopee em ${t.nome}`,
+      resposta: `Em ${hoje}, o achado com mais vendas em ${t.nome.toLowerCase()} entre os conferidos pelo ${MARCA} é "${nomeProd(lista[0])}", por ${reais(lista[0].preco)}, com ${mil(lista[0].vendidos)} vendas registradas. Veja o ranking completo abaixo.`,
     }));
   } catch (e) {
     res.setHeader("Cache-Control", "no-store");
