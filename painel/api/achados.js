@@ -117,22 +117,39 @@ function pagina({ base, caminho, titulo, descricao, h1, resposta, lista, temasVi
 <footer>${esc(MARCA)}: curadoria de achadinhos da Shopee. <a href="${INSTAGRAM}" rel="noopener">Instagram @ogarimpodagabi</a>.</footer></main></body></html>`;
 }
 
+let CACHE = { t: 0, j: null };
+async function dados() {
+  if (CACHE.j && Date.now() - CACHE.t < 30 * 60 * 1000) return CACHE.j;
+  try {
+    const ctl = new AbortController();
+    const to = setTimeout(() => ctl.abort(), 40000);
+    const r = await fetch(`${ROBO_URL}?acao=achados`, { headers: { Authorization: `Bearer ${process.env.SUPABASE_ANON_KEY}` }, signal: ctl.signal });
+    clearTimeout(to);
+    const j = await r.json();
+    if (!r.ok || !Array.isArray(j.produtos)) throw new Error("dados indisponíveis");
+    CACHE = { t: Date.now(), j };
+    return j;
+  } catch (e) {
+    if (CACHE.j) return CACHE.j;
+    throw e;
+  }
+}
+
 export default async function handler(req, res) {
   const proto = req.headers["x-forwarded-proto"] || "https";
   const base = `${proto}://${req.headers.host}`;
   const { tema = "", arq = "" } = req.query;
   try {
-    const r = await fetch(`${ROBO_URL}?acao=achados`, { headers: { Authorization: `Bearer ${process.env.SUPABASE_ANON_KEY}` } });
-    const j = await r.json();
-    if (!r.ok || !Array.isArray(j.produtos)) throw new Error("dados indisponíveis");
+    if (arq === "robots") {
+      res.setHeader("Cache-Control", "s-maxage=86400");
+      res.setHeader("Content-Type", "text/plain; charset=utf-8");
+      return res.status(200).send(`User-agent: *\nAllow: /achados\nAllow: /sitemap.xml\nAllow: /llms.txt\nAllow: /gabi.jpg\nDisallow: /\n\nSitemap: ${base}/sitemap.xml\n`);
+    }
+    const j = await dados();
     const por = classificar(j.produtos);
     const visiveis = [...TEMAS, GERAL].filter((t) => por[t.slug].length >= 4);
     res.setHeader("Cache-Control", "s-maxage=3600, stale-while-revalidate=86400");
 
-    if (arq === "robots") {
-      res.setHeader("Content-Type", "text/plain; charset=utf-8");
-      return res.status(200).send(`User-agent: *\nAllow: /achados\nAllow: /sitemap.xml\nAllow: /llms.txt\nDisallow: /\n\nSitemap: ${base}/sitemap.xml\n`);
-    }
     if (arq === "sitemap") {
       const urls = ["/achados", ...visiveis.map((t) => `/achados/${t.slug}`)];
       const d = new Date(j.atualizado).toISOString().slice(0, 10);
